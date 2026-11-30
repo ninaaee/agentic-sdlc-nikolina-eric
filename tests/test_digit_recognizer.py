@@ -21,3 +21,14 @@ def test_recognition_be_001_1_s1_recognizes_one():
 
     # THEN
     assert result == "1"
+
+
+def test_recognition_be_001_1_s1_recognizes_two():
+    # GIVEN
+    glyph = (" _ ", " _|", "|_ ")
+
+    # WHEN
+    result = recognize_digit(glyph)
+
+    # THEN
+    assert result == "2"
