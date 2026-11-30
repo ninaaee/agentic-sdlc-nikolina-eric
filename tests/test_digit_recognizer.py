@@ -1,0 +1,23 @@
+from bank_ocr.digit_recognizer import recognize_digit
+
+
+def test_recognition_be_001_1_s1_recognizes_zero():
+    # GIVEN
+    glyph = (" _ ", "| |", "|_|")
+
+    # WHEN
+    result = recognize_digit(glyph)
+
+    # THEN
+    assert result == "0"
+
+
+def test_recognition_be_001_1_s1_recognizes_one():
+    # GIVEN
+    glyph = ("   ", "  |", "  |")
+
+    # WHEN
+    result = recognize_digit(glyph)
+
+    # THEN
+    assert result == "1"
