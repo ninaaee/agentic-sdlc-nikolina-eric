@@ -54,3 +54,14 @@ def test_recognition_be_001_1_s1_recognizes_four():
 
     # THEN
     assert result == "4"
+
+
+def test_recognition_be_001_1_s1_recognizes_five():
+    # GIVEN
+    glyph = (" _ ", "|_ ", " _|")
+
+    # WHEN
+    result = recognize_digit(glyph)
+
+    # THEN
+    assert result == "5"
