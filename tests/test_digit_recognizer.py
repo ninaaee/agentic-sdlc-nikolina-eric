@@ -43,3 +43,14 @@ def test_recognition_be_001_1_s1_recognizes_three():
 
     # THEN
     assert result == "3"
+
+
+def test_recognition_be_001_1_s1_recognizes_four():
+    # GIVEN
+    glyph = ("   ", "|_|", "  |")
+
+    # WHEN
+    result = recognize_digit(glyph)
+
+    # THEN
+    assert result == "4"
