@@ -147,3 +147,24 @@ def test_input_be_001_2_s2_reads_file_once_in_single_pass(tmp_path, monkeypatch)
     # THEN
     assert read_count["count"] == 1
     assert len(result) == 2
+
+
+def test_input_be_001_3_s1_marker_is_not_kata_status():
+    # GIVEN
+    from bank_ocr.input_parser import is_structural_error, parse_entry
+
+    entry = (
+        "    _  _     _  _  _  _  _ \n"
+        "  | _| _||_||_ |_   ||_||_|\n"
+        "  ||_  _|  | _||_|  ||_| _|\n"
+    )
+
+    # WHEN
+    result = parse_entry(entry)
+
+    # THEN
+    assert is_structural_error(result)
+    assert result != "ILL"
+    assert result != "ERR"
+    assert result != "AMB"
+    assert not isinstance(result, str)
