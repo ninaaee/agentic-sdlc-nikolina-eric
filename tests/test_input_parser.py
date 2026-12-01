@@ -109,3 +109,41 @@ def test_input_be_001_2_s1_returns_records_in_file_order(tmp_path):
         ((" _ ", "| |", "|_|"),) * 9,
         (("   ", "  |", "  |"),) * 9,
     )
+
+
+def test_input_be_001_2_s2_reads_file_once_in_single_pass(tmp_path, monkeypatch):
+    # GIVEN
+    import builtins
+
+    from bank_ocr.input_parser import parse_file
+
+    entry_123456789 = (
+        "    _  _     _  _  _  _  _ \n"
+        "  | _| _||_||_ |_   ||_||_|\n"
+        "  ||_  _|  | _||_|  ||_| _|\n"
+        "                           \n"
+    )
+    entry_000000000 = (
+        " _  _  _  _  _  _  _  _  _ \n"
+        "| || || || || || || || || |\n"
+        "|_||_||_||_||_||_||_||_||_|\n"
+        "                           \n"
+    )
+    input_file = tmp_path / "accounts.txt"
+    input_file.write_text(entry_123456789 + entry_000000000, encoding="utf-8")
+    read_count = {"count": 0}
+    real_open = builtins.open
+
+    def counting_open(*args, **kwargs):
+        if args and str(args[0]) == str(input_file):
+            read_count["count"] += 1
+        return real_open(*args, **kwargs)
+
+    monkeypatch.setattr(builtins, "open", counting_open)
+
+    # WHEN
+    result = parse_file(str(input_file))
+
+    # THEN
+    assert read_count["count"] == 1
+    assert len(result) == 2
