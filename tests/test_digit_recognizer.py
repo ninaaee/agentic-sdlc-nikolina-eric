@@ -183,3 +183,24 @@ def test_recognition_story_001_s1_recognizes_well_formed_record():
 
     # THEN
     assert result == "123456789"
+
+
+def test_recognition_story_001_s2_preserves_leading_zeros():
+    # GIVEN
+    glyphs = (
+        (" _ ", "| |", "|_|"),
+        (" _ ", "| |", "|_|"),
+        ("   ", "  |", "  |"),
+        (" _ ", " _|", "|_ "),
+        (" _ ", " _|", " _|"),
+        ("   ", "|_|", "  |"),
+        (" _ ", "|_ ", " _|"),
+        (" _ ", "|_ ", "|_|"),
+        (" _ ", "  |", "  |"),
+    )
+
+    # WHEN
+    result = recognize_account(glyphs)
+
+    # THEN
+    assert result == "001234567"
