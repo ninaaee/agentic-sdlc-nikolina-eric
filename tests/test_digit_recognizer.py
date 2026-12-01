@@ -141,3 +141,24 @@ def test_recognition_be_001_2_s1_assembles_nine_recognized_digits():
 
     # THEN
     assert result == "123456789"
+
+
+def test_recognition_be_001_2_s2_preserves_unknown_position():
+    # GIVEN
+    glyphs = (
+        ("   ", "  |", "  |"),
+        (" _ ", " _|", "|_ "),
+        ("   ", "   ", "   "),
+        ("   ", "|_|", "  |"),
+        (" _ ", "|_ ", " _|"),
+        (" _ ", "|_ ", "|_|"),
+        (" _ ", "  |", "  |"),
+        (" _ ", "|_|", "|_|"),
+        (" _ ", "|_|", " _|"),
+    )
+
+    # WHEN
+    result = recognize_account(glyphs)
+
+    # THEN
+    assert result == "12?456789"
