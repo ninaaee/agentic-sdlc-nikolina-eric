@@ -6,6 +6,8 @@ def checksum(account_number: str) -> tuple[int, int]:
 
 
 def classify_account(account_number: str) -> str:
+    if "?" in account_number:
+        return "ILL"
     _, remainder = checksum(account_number)
     if remainder == 0:
         return "valid"

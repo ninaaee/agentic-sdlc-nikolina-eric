@@ -49,3 +49,16 @@ def test_validation_be_001_2_s2_classifies_failing_checksum_as_err():
 
     # THEN
     assert result == "ERR"
+
+
+def test_validation_be_001_2_s3_classifies_illegible_string_as_ill():
+    # GIVEN
+    from bank_ocr.account_validator import classify_account
+
+    account_number = "86110??36"
+
+    # WHEN
+    result = classify_account(account_number)
+
+    # THEN
+    assert result == "ILL"
