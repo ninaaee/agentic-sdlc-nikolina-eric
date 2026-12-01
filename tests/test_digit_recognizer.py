@@ -109,3 +109,14 @@ def test_recognition_be_001_1_s1_recognizes_nine():
 
     # THEN
     assert result == "9"
+
+
+def test_recognition_be_001_1_s2_returns_question_mark_for_unknown_glyph():
+    # GIVEN
+    glyph = ("   ", "   ", "   ")
+
+    # WHEN
+    result = recognize_digit(glyph)
+
+    # THEN
+    assert result == "?"

@@ -13,4 +13,4 @@ DIGIT_PATTERNS = {
 
 
 def recognize_digit(glyph: tuple[str, str, str]) -> str:
-    return DIGIT_PATTERNS[glyph]
+    return DIGIT_PATTERNS.get(glyph, "?")
