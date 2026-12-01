@@ -212,32 +212,94 @@ SO THAT `ILL`, `ERR`, and `AMB` remain reserved for kata-defined outcomes only.
 
 All four infrastructure categories were considered for this story, and each applies: parsing runs as a local pytest-tested module, reads a local text file, is invoked in-process by the CLI Orchestrator, and surfaces structural errors on stderr. No category is omitted, and no category is replaced with a fictional service.
 
-### INPUT-INFRA-001.1 — Local Python 3.12 pytest environment for parser tests
+### INPUT-INFRA-001.1 — Local Docker-based pytest test environment (infrastructure only)
 
 **ID**: INPUT-INFRA-001.1
 **Parent Story**: INPUT-STORY-001
 **Infrastructure Category**: Deployment
-**Architecture References**: Chapter 7.1 Deployment Environment; Chapter 7.5 Runtime and Development Dependencies; Chapter 9 ADR-001; Chapter 10.3 QG-2
+**Architecture References**: Chapter 7.1 Deployment Environment; Chapter 7.5 Runtime and Development Dependencies; Chapter 9 ADR-001; Chapter 10.3 QG-2; Chapter 8.4 Testing; Chapter 10.3 QG-4
+**Harness Boundary**: Docker is the local/CI *test* harness only (Module 5 §2; `.github/workflows/ci.yml`), not a production deployment unit and not a change to ADR-001. This story is the single canonical owner of the four Module 5 INFRA requirements. Its scenarios assert environment/tooling facts only; they do not assert Input Parser behavior. `INPUT-STORY-001` and all `INPUT-BE-*` acceptance criteria are unchanged and verified separately.
 
 AS A developer
-I WANT a local Python 3.12 workstation with pytest to run Input Parser unit tests
-SO THAT parsing behavior is verified without any deployment unit beyond the CLI.
+I WANT a reproducible local Docker test image built from the repository Dockerfile
+SO THAT infrastructure tests are discovered and executed with the pinned Python 3.12/pytest toolchain without adding any production service.
 
-### SCENARIO 1: Run parser tests locally with no services
+### SCENARIO 1: Build and inspect the local Docker test image
 
 **Scenario ID**: INPUT-INFRA-001.1-S1
 **Parent Story**: INPUT-STORY-001
-**Architecture Reference**: Chapter 7.1; Chapter 7.5; Chapter 9 ADR-001; Chapter 10.3 QG-2
+**Architecture Reference**: Chapter 7.1; Chapter 7.5; Chapter 9 ADR-001; Chapter 10.3 QG-2; Chapter 8.4 Testing; Chapter 10.3 QG-4
 
 **GIVEN**
-* A local Python 3.12 environment with pytest installed and no running service, container, or database
+* `Dockerfile` based on `python:3.12-slim`, with `WORKDIR /app`, `COPY pyproject.toml .`, `RUN pip install --no-cache-dir "pytest>=8,<10"`, `ENV PYTHONPATH=/app/src`, `COPY . .`, and default `CMD ["python", "-m", "pytest", "tests/", "-v", "--tb=short"]`
+* No cloud service, database, web server, or production deployment unit is involved
 
 **WHEN**
-* The Input Parser unit tests are executed from a POSIX shell
+* `docker build -t bank-ocr-tests .` is run from the repository root, followed by `docker image inspect bank-ocr-tests >/dev/null`
 
 **THEN**
-* The parser test module passes
-* No server, container image, cloud resource, or network port is required for the tests to pass (ADR-001; TC-2, TC-9)
+* `docker build` exits 0
+* `docker image inspect bank-ocr-tests` exits 0 and returns a non-empty image ID for the `bank-ocr-tests` tag
+* No assertion is made about builder log text such as `Successfully tagged`, because builder output varies
+* No application service beyond the Python 3.12 CLI/test workspace is added (ADR-001; QG-4)
+
+### SCENARIO 2: Verify test dependencies inside the image
+
+**Scenario ID**: INPUT-INFRA-001.1-S2
+**Parent Story**: INPUT-STORY-001
+**Architecture Reference**: Chapter 7.5 Runtime and Development Dependencies; Chapter 8.4 Testing; Chapter 10.3 QG-4
+
+**GIVEN**
+* The image whose creation and inspection are verified by Scenario 1
+
+**WHEN**
+* `docker run --rm bank-ocr-tests python --version` is run, followed by `docker run --rm bank-ocr-tests python -m pytest --version`
+
+**THEN**
+* The `python --version` command exits 0 and reports Python 3.12
+* The `python -m pytest --version` command exits 0 and reports pytest satisfying `>=8,<10`
+* No third-party runtime package is required by the CLI; pytest remains test-only (Chapter 7.5; TC-8; QG-4)
+
+### SCENARIO 3: Verify pytest discovery with verbose collection
+
+**Scenario ID**: INPUT-INFRA-001.1-S3
+**Parent Story**: INPUT-STORY-001
+**Architecture Reference**: Chapter 8.4 Testing; Chapter 7.4 Deployment Interfaces (Files and Streams); Chapter 10.3 QG-2
+
+**GIVEN**
+* A checkout with `tests/` copied to `/app`, `pyproject.toml` present at `/app`, and `PYTHONPATH=/app/src` configured for future application modules. The `src/` directory is not required until backend implementation begins.
+* At least one real infrastructure test module under `tests/` containing `test_`-named functions
+* This scenario states a future-state precondition; this proposal does not create those files
+
+**WHEN**
+* `docker run --rm bank-ocr-tests python -m pytest --collect-only -v tests/` is run
+
+**THEN**
+* The command exits 0
+* pytest reports a non-zero collected test count (for example `collected 1 item` or `1 test collected`, depending on pytest version), which is evidence that at least one real test was collected
+* Output does not contain `collected 0 items`, `no tests collected`, `no tests ran`, or `ERROR: file or directory not found: tests/`
+* No assertion is made about node-ID text format, because pytest output formatting varies between versions
+* `rootdir: /app` is reported, confirming discovery from the copied project structure
+
+### SCENARIO 4: Execute meaningful infrastructure tests inside Docker
+
+**Scenario ID**: INPUT-INFRA-001.1-S4
+**Parent Story**: INPUT-STORY-001
+**Architecture Reference**: Chapter 8.4 Testing; Chapter 7.5 Runtime and Development Dependencies; Chapter 9 ADR-001; Chapter 10.3 QG-2 and QG-4
+
+**GIVEN**
+* The image from Scenario 1 and successful collection from Scenario 3
+* A dedicated infrastructure test module under `tests/` (for example `tests/test_infrastructure.py`) that asserts concrete environment facts — Python 3.12, pytest `>=8,<10`, `PYTHONPATH=/app/src`, `pyproject.toml` present at `/app`, `tests/` present — and does not import or call the Input Parser or any other business module
+* No `INPUT-STORY-001-S1…S3`, `INPUT-BE-001.1-*`, `INPUT-BE-001.2-*`, or `INPUT-BE-001.3-*` scenario is a precondition for this scenario
+
+**WHEN**
+* `docker run --rm bank-ocr-tests python -m pytest tests/test_infrastructure.py -v --tb=short` is run
+
+**THEN**
+* The command exits 0 and the summary reports at least one `PASSED` infrastructure test
+* No `no tests ran`, `ERROR: file or directory not found: tests/`, or application-module import error appears
+* The run requires no server, database, network port, cloud resource, or deployment unit beyond the test image (ADR-001; TC-2, TC-9)
+* The functional acceptance criteria for `INPUT-STORY-001-S1…S3` and all `INPUT-BE-*` scenarios remain unchanged and are verified only by those original/BE scenarios
 
 ### INPUT-INFRA-001.2 — Local text-file fixtures without a persistent store
 
@@ -355,7 +417,10 @@ SO THAT a skipped entry is visible without polluting the kata result stream.
 | INPUT-BE-001.2-S1 | INPUT-STORY-001 | Chapter 5.3.1; Chapter 5.4; Chapter 8.3 | Three entries produce three records in file order |
 | INPUT-BE-001.2-S2 | INPUT-STORY-001 | Chapter 7.3; Chapter 10.3 QG-8 | Input file opened/read once; record count equals well-formed entry count |
 | INPUT-BE-001.3-S1 | INPUT-STORY-001 | Chapter 8.1; Chapter 6.4; Chapter 10.3 QG-7 | Marker is not `ILL`/`ERR`/`AMB` and produces no result line |
-| INPUT-INFRA-001.1-S1 | INPUT-STORY-001 | Chapter 7.1; Chapter 7.5; Chapter 9 ADR-001 | Parser pytest module passes with no service, container, or database |
+| INPUT-INFRA-001.1-S1 | INPUT-STORY-001 | Chapter 7.1; Chapter 7.5; Chapter 9 ADR-001; Chapter 10.3 QG-2; Chapter 8.4 Testing; Chapter 10.3 QG-4 | `docker build` exits 0 and `docker image inspect bank-ocr-tests` exits 0 with an image ID |
+| INPUT-INFRA-001.1-S2 | INPUT-STORY-001 | Chapter 7.5; Chapter 8.4; Chapter 10.3 QG-4 | In-container `python --version` reports Python 3.12 and `pytest --version` reports `>=8,<10`, both exit 0 |
+| INPUT-INFRA-001.1-S3 | INPUT-STORY-001 | Chapter 8.4; Chapter 7.4; Chapter 10.3 QG-2 | `--collect-only -v tests/` exits 0 with a non-zero collected count, no zero/empty/no-tests error, no node-ID format requirement |
+| INPUT-INFRA-001.1-S4 | INPUT-STORY-001 | Chapter 8.4; Chapter 7.5; Chapter 9 ADR-001; Chapter 10.3 QG-2 and QG-4 | In-container infrastructure tests exit 0 with at least one `PASSED`; no BE scenario required |
 | INPUT-INFRA-001.2-S1 | INPUT-STORY-001 | Chapter 7.4; Chapter 8.3; Chapter 10.3 QG-2 | `tmp_path` file parses to nine asserted glyph cells with no persistent store |
 | INPUT-INFRA-001.2-S2 | INPUT-STORY-001 | Chapter 8.5; Chapter 2.1 TC-4; Chapter 7.4 | Input file bytes unchanged after parsing; results stay in memory |
 | INPUT-INFRA-001.3-S1 | INPUT-STORY-001 | Chapter 5.4; Chapter 6.5; Chapter 10.3 QG-6 | Structural check confirms parser is sole file reader; in-process call, no broker |

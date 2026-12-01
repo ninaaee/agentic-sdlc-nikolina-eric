@@ -149,7 +149,7 @@ SO THAT <testable delivery or verification outcome>
 **Architecture Reference**: Chapter <n> <section title>; Chapter 10.3 <QG-ID>
 
 **GIVEN**
-* <local Python 3.12 / pytest / text-file precondition>
+* <local Python 3.12 / Docker / pytest / text-file precondition>
 
 **WHEN**
 * <action under test>
@@ -211,7 +211,7 @@ Every original story must have at least one relevant, testable INFRA sub-story. 
 
 | Category | Bank OCR interpretation | Adaptation to our architecture | Testable evidence |
 |----------|-------------------------|--------------------------------|-------------------|
-| Deployment | Local Python 3.12 workstation; one CLI process; pytest for development | No Docker image, cloud service, web server, database server, or production deployment unit (Chapter 7.1, 7.3, 7.5; ADR-001 in Chapter 9) | pytest runs locally; the CLI starts from a shell; no service/container is required |
+| Deployment | Local Python 3.12 CLI with Docker-based development and test environment | Docker is used for testing and GitHub Actions, not as a production deployment unit; no cloud services, database servers, or web servers (Chapters 7.1, 7.3, 7.5; ADR-001 in Chapter 9) | Docker image builds successfully; dependencies are installed; pytest discovers and executes tests inside the container |
 | Data storage | Plain-text input file, optional output target, and in-process values | No database, ORM, cache, broker, or persistent application state (Chapters 7.4, 8.3, 8.5; TC-4/TC-5) | Tests use `tmp_path` or mocked file I/O where file access is relevant; stdout/stderr and in-memory values are asserted |
 | Events | Sequential in-process function calls driven by the CLI Orchestrator | No event broker, queue, webhook, or asynchronous messaging (Chapters 5.4, 6.5, 7.4) | Tests assert the approved call order/pure-function results; non-applicability is explained for stories with no file/stream trigger |
 | Monitoring | stdout result lines, stderr input-format errors, and pytest results | No logging framework, telemetry, audit store, health check, or alarm (Chapter 8.2; OC-7) | Tests assert result lines stay on stdout and diagnostics stay on stderr; the pytest suite passes |
@@ -219,7 +219,9 @@ Every original story must have at least one relevant, testable INFRA sub-story. 
 INFRA rules:
 - Use IDs `{DOMAIN}-INFRA-{N}.{X}` and GIVEN-WHEN-THEN scenarios exactly as in the story ID convention.
 - Each INFRA sub-story must name its category, parent story, architecture references, and a verifiable THEN assertion.
-- Deployment and test-environment stories must never introduce CI/CD, containers, cloud services, servers, or extra deployment units; CI is deferred by OC-6 and chapter 7.5.
+- Deployment and test-environment stories must cover local Docker image builds, dependency installation, pytest discovery, and test execution inside Docker.
+- Docker and GitHub Actions are development/test infrastructure, not additional production deployment units.
+- Never introduce AWS, cloud services, databases, web servers, or other production infrastructure.
 - Data stories must never introduce a database or persistent store; use local text files and plain Python values (Chapters 7.4, 8.3).
 - Event stories must never introduce a broker; describe CLI invocation and in-process calls or state non-applicability (Chapters 5.4, 6.5).
 - Monitoring stories must never introduce a logging framework; use the stdout/stderr separation already defined in Chapter 8.2.
