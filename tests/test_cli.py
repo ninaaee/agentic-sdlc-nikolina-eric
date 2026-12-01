@@ -66,3 +66,23 @@ def test_reporting_story_001_s2_amb_end_to_end(tmp_path):
     assert exit_code == 0
     assert out.getvalue() == "888888888 AMB ['888886888', '888888880', '888888988']\n"
     assert err.getvalue() == ""
+
+
+def test_reporting_story_001_s3_ill_end_to_end(tmp_path):
+    # GIVEN
+    input_path = tmp_path / "input.txt"
+    glyphs = [GLYPHS[digit] for digit in "123456789"]
+    glyphs[4] = ("   ", "   ", "   ")
+    lines = ["".join(glyph[row] for glyph in glyphs) for row in range(3)]
+    lines.append(" " * 27)
+    input_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out = io.StringIO()
+    err = io.StringIO()
+
+    # WHEN
+    exit_code = run(str(input_path), out, err)
+
+    # THEN
+    assert exit_code == 0
+    assert out.getvalue() == "1234?6789 ILL\n"
+    assert err.getvalue() == ""
