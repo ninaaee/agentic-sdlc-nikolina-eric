@@ -201,3 +201,32 @@ def test_input_story_001_s1_parses_one_well_formed_record(tmp_path):
         (" _ ", "|_|", "|_|"),
         (" _ ", "|_|", " _|"),
     )
+
+
+def test_input_story_001_s2_splits_multiple_records_in_file_order(tmp_path):
+    # GIVEN
+    from bank_ocr.input_parser import parse_file
+
+    entry_123456789 = (
+        "    _  _     _  _  _  _  _ \n"
+        "  | _| _||_||_ |_   ||_||_|\n"
+        "  ||_  _|  | _||_|  ||_| _|\n"
+        "                           \n"
+    )
+    entry_000000000 = (
+        " _  _  _  _  _  _  _  _  _ \n"
+        "| || || || || || || || || |\n"
+        "|_||_||_||_||_||_||_||_||_|\n"
+        "                           \n"
+    )
+    input_file = tmp_path / "accounts.txt"
+    input_file.write_text(entry_123456789 + entry_000000000, encoding="utf-8")
+
+    # WHEN
+    result = parse_file(str(input_file))
+
+    # THEN
+    assert len(result) == 2
+    assert result[0] != result[1]
+    assert result[0][0] == ("   ", "  |", "  |")
+    assert result[1][0] == (" _ ", "| |", "|_|")
