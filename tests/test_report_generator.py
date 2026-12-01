@@ -22,3 +22,14 @@ def test_reporting_be_001_1_s2_formats_amb_with_sorted_candidates():
 
     # THEN
     assert result == "888888888 AMB ['888886888', '888888880', '888888988']"
+
+
+def test_reporting_be_001_1_s3_formats_ill_preserving_placeholders():
+    # GIVEN
+    account_number = "86110??36"
+
+    # WHEN
+    result = format_result(account_number, status="ILL")
+
+    # THEN
+    assert result == "86110??36 ILL"
