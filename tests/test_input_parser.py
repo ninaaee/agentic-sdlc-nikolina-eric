@@ -168,3 +168,36 @@ def test_input_be_001_3_s1_marker_is_not_kata_status():
     assert result != "ERR"
     assert result != "AMB"
     assert not isinstance(result, str)
+
+
+def test_input_story_001_s1_parses_one_well_formed_record(tmp_path):
+    # GIVEN
+    from bank_ocr.input_parser import is_structural_error, parse_file
+
+    entry = (
+        "    _  _     _  _  _  _  _ \n"
+        "  | _| _||_||_ |_   ||_||_|\n"
+        "  ||_  _|  | _||_|  ||_| _|\n"
+        "                           \n"
+    )
+    input_file = tmp_path / "account.txt"
+    input_file.write_text(entry, encoding="utf-8")
+
+    # WHEN
+    result = parse_file(str(input_file))
+
+    # THEN
+    assert len(result) == 1
+    record = result[0]
+    assert not is_structural_error(record)
+    assert record == (
+        ("   ", "  |", "  |"),
+        (" _ ", " _|", "|_ "),
+        (" _ ", " _|", " _|"),
+        ("   ", "|_|", "  |"),
+        (" _ ", "|_ ", " _|"),
+        (" _ ", "|_ ", "|_|"),
+        (" _ ", "  |", "  |"),
+        (" _ ", "|_|", "|_|"),
+        (" _ ", "|_|", " _|"),
+    )
