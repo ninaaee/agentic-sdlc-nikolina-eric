@@ -10,3 +10,15 @@ def test_reporting_be_001_1_s1_formats_valid_number_without_suffix():
 
     # THEN
     assert result == "457508000"
+
+
+def test_reporting_be_001_1_s2_formats_amb_with_sorted_candidates():
+    # GIVEN
+    original = "888888888"
+    candidates = ["888886888", "888888880", "888888988"]
+
+    # WHEN
+    result = format_result(original, status="AMB", candidates=candidates)
+
+    # THEN
+    assert result == "888888888 AMB ['888886888', '888888880', '888888988']"
