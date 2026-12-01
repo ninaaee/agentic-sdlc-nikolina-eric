@@ -76,3 +76,14 @@ def test_recognition_be_001_1_s1_recognizes_six():
 
     # THEN
     assert result == "6"
+
+
+def test_recognition_be_001_1_s1_recognizes_seven():
+    # GIVEN
+    glyph = (" _ ", "  |", "  |")
+
+    # WHEN
+    result = recognize_digit(glyph)
+
+    # THEN
+    assert result == "7"
