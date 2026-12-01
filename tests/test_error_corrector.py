@@ -1,5 +1,6 @@
 from bank_ocr.digit_recognizer import DIGIT_PATTERNS
 from bank_ocr.error_corrector import (
+    AmbiguousCorrection,
     correct_record,
     generate_candidate_glyphs,
     valid_candidate_numbers,
@@ -81,6 +82,19 @@ def test_correction_be_001_3_s1_single_valid_candidate_yields_corrected_number()
 
     # THEN
     assert corrected == "123456789"
+
+
+def test_correction_be_001_3_s2_multiple_valid_candidates_yield_sorted_amb():
+    # GIVEN
+    glyphs = tuple(GLYPHS[digit] for digit in "888888888")
+
+    # WHEN
+    outcome = correct_record(glyphs)
+
+    # THEN
+    assert outcome == AmbiguousCorrection(
+        "888888888", ("888886888", "888888880", "888888988")
+    )
 
 
 def test_correction_be_001_2_s1_err_record_correction_candidates():

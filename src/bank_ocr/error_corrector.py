@@ -1,5 +1,13 @@
+from typing import NamedTuple
+
 from bank_ocr.account_validator import checksum
 from bank_ocr.digit_recognizer import recognize_account
+
+
+class AmbiguousCorrection(NamedTuple):
+    account_number: str
+    candidates: tuple[str, ...]
+
 
 SEGMENTS = ("|", "_")
 
@@ -43,8 +51,12 @@ def valid_candidate_numbers(
     return tuple(valid)
 
 
-def correct_record(glyphs: tuple[tuple[str, str, str], ...]) -> str:
+def correct_record(
+    glyphs: tuple[tuple[str, str, str], ...],
+) -> str | AmbiguousCorrection:
     valid = valid_candidate_numbers(glyphs)
     if len(valid) == 1:
         return valid[0]
+    if len(valid) > 1:
+        return AmbiguousCorrection(recognize_account(glyphs), tuple(sorted(set(valid))))
     raise ValueError("correction outcome not implemented for this record")
