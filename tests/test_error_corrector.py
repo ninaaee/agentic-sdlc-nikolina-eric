@@ -97,6 +97,20 @@ def test_correction_be_001_3_s2_multiple_valid_candidates_yield_sorted_amb():
     )
 
 
+def test_correction_be_001_3_s2_repeated_correction_is_deterministic():
+    # GIVEN
+    glyphs = tuple(GLYPHS[digit] for digit in "888888888")
+    expected = ("888886888", "888888880", "888888988")
+
+    # WHEN
+    first = correct_record(glyphs)
+    second = correct_record(glyphs)
+
+    # THEN
+    assert first.candidates == expected
+    assert second.candidates == expected
+
+
 def test_correction_be_001_2_s1_err_record_correction_candidates():
     # GIVEN
     glyphs = tuple(GLYPHS[digit] for digit in "123456788")
