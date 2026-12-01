@@ -50,3 +50,19 @@ def test_reporting_be_001_2_s2_diagnostics_on_stderr_valid_still_reported(tmp_pa
     assert out.getvalue() == "457508000\n"
     assert "malformed" in err.getvalue()
     assert err.getvalue() != ""
+
+
+def test_reporting_story_001_s2_amb_end_to_end(tmp_path):
+    # GIVEN
+    input_path = tmp_path / "input.txt"
+    write_entry(input_path, "888888888")
+    out = io.StringIO()
+    err = io.StringIO()
+
+    # WHEN
+    exit_code = run(str(input_path), out, err)
+
+    # THEN
+    assert exit_code == 0
+    assert out.getvalue() == "888888888 AMB ['888886888', '888888880', '888888988']\n"
+    assert err.getvalue() == ""
