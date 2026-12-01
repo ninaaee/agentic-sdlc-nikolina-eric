@@ -62,3 +62,21 @@ def test_validation_be_001_2_s3_classifies_illegible_string_as_ill():
 
     # THEN
     assert result == "ILL"
+
+
+def test_validation_be_001_3_s1_validator_returns_only_initial_classification():
+    # GIVEN
+    import inspect
+
+    import bank_ocr.account_validator as account_validator
+
+    account_number = "664371495"
+
+    # WHEN
+    result = account_validator.classify_account(account_number)
+
+    # THEN
+    assert result == "ERR"
+    source = inspect.getsource(account_validator)
+    assert "digit_recognizer" not in source
+    assert "error_corrector" not in source
