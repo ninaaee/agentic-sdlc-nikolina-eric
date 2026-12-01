@@ -1,6 +1,7 @@
 from bank_ocr.digit_recognizer import DIGIT_PATTERNS
 from bank_ocr.error_corrector import (
     AmbiguousCorrection,
+    IllegibleOutcome,
     correct_record,
     generate_candidate_glyphs,
     valid_candidate_numbers,
@@ -109,6 +110,18 @@ def test_correction_be_001_3_s2_repeated_correction_is_deterministic():
     # THEN
     assert first.candidates == expected
     assert second.candidates == expected
+
+
+def test_correction_be_001_3_s3_zero_candidates_yield_ill_preserving_placeholders():
+    # GIVEN
+    glyphs = [GLYPHS[digit] for digit in "123456789"]
+    glyphs[4] = ("   ", "   ", "   ")
+
+    # WHEN
+    outcome = correct_record(tuple(glyphs))
+
+    # THEN
+    assert outcome == IllegibleOutcome("1234?6789")
 
 
 def test_correction_be_001_2_s1_err_record_correction_candidates():

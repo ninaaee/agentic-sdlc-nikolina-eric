@@ -9,6 +9,10 @@ class AmbiguousCorrection(NamedTuple):
     candidates: tuple[str, ...]
 
 
+class IllegibleOutcome(NamedTuple):
+    account_number: str
+
+
 SEGMENTS = ("|", "_")
 
 
@@ -53,10 +57,10 @@ def valid_candidate_numbers(
 
 def correct_record(
     glyphs: tuple[tuple[str, str, str], ...],
-) -> str | AmbiguousCorrection:
+) -> str | AmbiguousCorrection | IllegibleOutcome:
     valid = valid_candidate_numbers(glyphs)
     if len(valid) == 1:
         return valid[0]
     if len(valid) > 1:
         return AmbiguousCorrection(recognize_account(glyphs), tuple(sorted(set(valid))))
-    raise ValueError("correction outcome not implemented for this record")
+    return IllegibleOutcome(recognize_account(glyphs))
