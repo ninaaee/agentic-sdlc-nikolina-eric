@@ -1,6 +1,19 @@
-def parse_entry(entry: str) -> tuple[tuple[str, str, str], ...]:
+class StructuralError:
+    pass
+
+
+STRUCTURAL_ERROR = StructuralError()
+
+
+def is_structural_error(result: object) -> bool:
+    return isinstance(result, StructuralError)
+
+
+def parse_entry(entry: str) -> tuple[tuple[str, str, str], ...] | StructuralError:
     lines = entry.splitlines()
     glyph_lines = lines[:3]
+    if any(len(line) != 27 for line in glyph_lines):
+        return STRUCTURAL_ERROR
     glyphs = []
     for index in range(9):
         start = index * 3
