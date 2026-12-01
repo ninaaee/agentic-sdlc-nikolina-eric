@@ -1,5 +1,9 @@
 from bank_ocr.digit_recognizer import DIGIT_PATTERNS
-from bank_ocr.error_corrector import generate_candidate_glyphs, valid_candidate_numbers
+from bank_ocr.error_corrector import (
+    correct_record,
+    generate_candidate_glyphs,
+    valid_candidate_numbers,
+)
 
 GLYPHS = {digit: glyph for glyph, digit in DIGIT_PATTERNS.items()}
 
@@ -64,6 +68,19 @@ def test_correction_be_001_2_s1_retains_only_checksum_valid_candidates():
 
     # THEN
     assert valid == ("123456789",)
+
+
+def test_correction_be_001_3_s1_single_valid_candidate_yields_corrected_number():
+    # GIVEN
+    glyphs = [GLYPHS[digit] for digit in "123456789"]
+    digit_three = glyphs[2]
+    glyphs[2] = (digit_three[0], digit_three[1][:2] + " ", digit_three[2])
+
+    # WHEN
+    corrected = correct_record(tuple(glyphs))
+
+    # THEN
+    assert corrected == "123456789"
 
 
 def test_correction_be_001_2_s1_err_record_correction_candidates():

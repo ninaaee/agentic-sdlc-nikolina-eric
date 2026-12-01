@@ -41,3 +41,10 @@ def valid_candidate_numbers(
             if remainder == 0:
                 valid.append(account_number)
     return tuple(valid)
+
+
+def correct_record(glyphs: tuple[tuple[str, str, str], ...]) -> str:
+    valid = valid_candidate_numbers(glyphs)
+    if len(valid) == 1:
+        return valid[0]
+    raise ValueError("correction outcome not implemented for this record")
