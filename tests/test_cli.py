@@ -26,3 +26,27 @@ def test_reporting_be_001_2_s1_result_lines_written_to_stdout_only(tmp_path):
     assert exit_code == 0
     assert out.getvalue() == "457508000\n"
     assert err.getvalue() == ""
+
+
+def test_reporting_be_001_2_s2_diagnostics_on_stderr_valid_still_reported(tmp_path):
+    # GIVEN
+    input_path = tmp_path / "input.txt"
+    lines = ["".join(GLYPHS[digit][row] for digit in "457508000") for row in range(3)]
+    valid_entry = "\n".join(lines) + "\n" + " " * 27 + "\n"
+    malformed_entry = (
+        "    _  _  _  _  _  _  _  _ \n"
+        "|_||_   ||_ | ||_|| || \n"
+        "  | _|  | _||_||_||_||_|\n" + " " * 27 + "\n"
+    )
+    input_path.write_text(malformed_entry + valid_entry, encoding="utf-8")
+    out = io.StringIO()
+    err = io.StringIO()
+
+    # WHEN
+    exit_code = run(str(input_path), out, err)
+
+    # THEN
+    assert exit_code == 0
+    assert out.getvalue() == "457508000\n"
+    assert "malformed" in err.getvalue()
+    assert err.getvalue() != ""

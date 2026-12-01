@@ -8,8 +8,9 @@ from bank_ocr.report_generator import format_result
 
 def run(input_path: str, out, err) -> int:
     records = parse_file(input_path)
-    for record in records:
+    for index, record in enumerate(records, start=1):
         if is_structural_error(record):
+            err.write(f"record {index}: malformed input entry\n")
             continue
         account_number = recognize_account(record)
         if classify_account(account_number) == "valid":
