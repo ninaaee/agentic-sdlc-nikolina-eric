@@ -10,3 +10,16 @@ def test_validation_be_001_1_s1_computes_weighted_mod11_checksum():
 
     # THEN
     assert result == (187, 0)
+
+
+def test_validation_be_001_1_s2_reports_non_zero_checksum_remainder():
+    # GIVEN
+    from bank_ocr.account_validator import checksum
+
+    account_number = "664371495"
+
+    # WHEN
+    result = checksum(account_number)
+
+    # THEN
+    assert result == (222, 2)
