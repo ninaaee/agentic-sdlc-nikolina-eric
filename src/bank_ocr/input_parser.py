@@ -12,7 +12,11 @@ def is_structural_error(result: object) -> bool:
 def parse_entry(entry: str) -> tuple[tuple[str, str, str], ...] | StructuralError:
     lines = entry.splitlines()
     glyph_lines = lines[:3]
+    if len(lines) < 4:
+        return STRUCTURAL_ERROR
     if any(len(line) != 27 for line in glyph_lines):
+        return STRUCTURAL_ERROR
+    if lines[3] != " " * 27:
         return STRUCTURAL_ERROR
     glyphs = []
     for index in range(9):

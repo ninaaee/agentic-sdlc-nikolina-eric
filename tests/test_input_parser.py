@@ -43,3 +43,21 @@ def test_input_be_001_1_s2_rejects_short_glyph_line():
 
     # THEN
     assert is_structural_error(result)
+
+
+def test_input_be_001_1_s3_rejects_non_blank_fourth_line():
+    # GIVEN
+    from bank_ocr.input_parser import is_structural_error, parse_entry
+
+    entry = (
+        "    _  _     _  _  _  _  _ \n"
+        "  | _| _||_||_ |_   ||_||_|\n"
+        "  ||_  _|  | _||_|  ||_| _|\n"
+        "X                          \n"
+    )
+
+    # WHEN
+    result = parse_entry(entry)
+
+    # THEN
+    assert is_structural_error(result)
