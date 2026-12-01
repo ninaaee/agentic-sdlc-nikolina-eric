@@ -124,6 +124,17 @@ def test_correction_be_001_3_s3_zero_candidates_yield_ill_preserving_placeholder
     assert outcome == IllegibleOutcome("1234?6789")
 
 
+def test_correction_be_001_3_s3_err_record_without_candidates_yields_ill():
+    # GIVEN
+    glyphs = tuple(GLYPHS[digit] for digit in "823456789")
+
+    # WHEN
+    outcome = correct_record(glyphs)
+
+    # THEN
+    assert outcome == IllegibleOutcome("823456789")
+
+
 def test_correction_be_001_2_s1_err_record_correction_candidates():
     # GIVEN
     glyphs = tuple(GLYPHS[digit] for digit in "123456788")
