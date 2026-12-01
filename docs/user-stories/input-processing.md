@@ -217,22 +217,23 @@ All four infrastructure categories were considered for this story, and each appl
 **ID**: INPUT-INFRA-001.1
 **Parent Story**: INPUT-STORY-001
 **Infrastructure Category**: Deployment
-**Architecture References**: Chapter 7.1 Deployment Environment; Chapter 7.5 Runtime and Development Dependencies; Chapter 9 ADR-001; Chapter 10.3 QG-2; Chapter 8.4 Testing; Chapter 10.3 QG-4
-**Harness Boundary**: Docker is the local/CI *test* harness only (Module 5 §2; `.github/workflows/ci.yml`), not a production deployment unit and not a change to ADR-001. This story is the single canonical owner of the four Module 5 INFRA requirements. Its scenarios assert environment/tooling facts only; they do not assert Input Parser behavior. `INPUT-STORY-001` and all `INPUT-BE-*` acceptance criteria are unchanged and verified separately.
+**Architecture References**: Chapter 7.1 Deployment Environment; Chapter 7.5 Runtime and Development Dependencies; Chapter 9 ADR-001; Chapter 10.3 QG-2, QG-4; Chapter 8.4 Testing
+**Harness Boundary**: Docker is the local/CI *test* harness and reproducible CLI execution environment, not a production deployment unit and not a change to ADR-001. This story is the canonical owner of shared Docker test-harness mechanics. Its scenarios assert environment/tooling/portability facts only; they do not assert Input Parser behavior. `INPUT-STORY-001` and all `INPUT-BE-*` acceptance criteria are unchanged and verified separately.
 
 AS A developer
-I WANT a reproducible local Docker test image built from the repository Dockerfile
-SO THAT infrastructure tests are discovered and executed with the pinned Python 3.12/pytest toolchain without adding any production service.
+I WANT a reproducible local Docker image built from the repository Dockerfile on a clean clone
+SO THAT infrastructure tests and CLI verification run with a portable Python 3.12/pytest toolchain without host-specific dependencies or production services.
 
 ### SCENARIO 1: Build and inspect the local Docker test image
 
 **Scenario ID**: INPUT-INFRA-001.1-S1
 **Parent Story**: INPUT-STORY-001
-**Architecture Reference**: Chapter 7.1; Chapter 7.5; Chapter 9 ADR-001; Chapter 10.3 QG-2; Chapter 8.4 Testing; Chapter 10.3 QG-4
+**Architecture Reference**: Chapter 7.1; Chapter 7.5; Chapter 9 ADR-001; Chapter 10.3 QG-2, QG-4; Chapter 8.4 Testing
 
 **GIVEN**
-* `Dockerfile` based on `python:3.12-slim`, with `WORKDIR /app`, `COPY pyproject.toml .`, `RUN pip install --no-cache-dir "pytest>=8,<10"`, `ENV PYTHONPATH=/app/src`, `COPY . .`, and default `CMD ["python", "-m", "pytest", "tests/", "-v", "--tb=short"]`
-* No cloud service, database, web server, or production deployment unit is involved
+* A clean repository clone with a `Dockerfile` based on the official `python:3.12-slim` image and no CPU architecture forced
+* Repository-declared test dependencies are installed from repository files during image build
+* No hardcoded absolute paths, usernames, VM paths, host-specific configuration, or cloud service is required
 
 **WHEN**
 * `docker build -t bank-ocr-tests .` is run from the repository root, followed by `docker image inspect bank-ocr-tests >/dev/null`
@@ -240,8 +241,7 @@ SO THAT infrastructure tests are discovered and executed with the pinned Python 
 **THEN**
 * `docker build` exits 0
 * `docker image inspect bank-ocr-tests` exits 0 and returns a non-empty image ID for the `bank-ocr-tests` tag
-* No assertion is made about builder log text such as `Successfully tagged`, because builder output varies
-* No application service beyond the Python 3.12 CLI/test workspace is added (ADR-001; QG-4)
+* The build does not require OpenCode, Kiro, VirtualBox, a host virtualenv, or production infrastructure (ADR-001; QG-4)
 
 ### SCENARIO 2: Verify test dependencies inside the image
 
@@ -285,7 +285,7 @@ SO THAT infrastructure tests are discovered and executed with the pinned Python 
 
 **Scenario ID**: INPUT-INFRA-001.1-S4
 **Parent Story**: INPUT-STORY-001
-**Architecture Reference**: Chapter 8.4 Testing; Chapter 7.5 Runtime and Development Dependencies; Chapter 9 ADR-001; Chapter 10.3 QG-2 and QG-4
+**Architecture Reference**: Chapter 8.4 Testing; Chapter 7.5 Runtime and Development Dependencies; Chapter 9 ADR-001; Chapter 10.3 QG-2, QG-4
 
 **GIVEN**
 * The image from Scenario 1 and successful collection from Scenario 3
@@ -300,6 +300,26 @@ SO THAT infrastructure tests are discovered and executed with the pinned Python 
 * No `no tests ran`, `ERROR: file or directory not found: tests/`, or application-module import error appears
 * The run requires no server, database, network port, cloud resource, or deployment unit beyond the test image (ADR-001; TC-2, TC-9)
 * The functional acceptance criteria for `INPUT-STORY-001-S1…S3` and all `INPUT-BE-*` scenarios remain unchanged and are verified only by those original/BE scenarios
+
+### SCENARIO 5: Execute the CLI in Docker with example input
+
+**Scenario ID**: INPUT-INFRA-001.1-S5
+**Parent Story**: INPUT-STORY-001
+**Architecture Reference**: Chapter 7.3 Deployable Unit and Startup; Chapter 7.4 Deployment Interfaces; Chapter 8.2 Logging and Diagnostics; Chapter 10.3 QG-5; Chapter 9 ADR-001
+
+**GIVEN**
+* The portable Docker image built from a clean repository clone
+* A repository-relative example input file containing at least one well-formed ASCII account record
+* No host-specific absolute path, username, VM path, or developer virtual environment is required
+
+**WHEN**
+* The CLI is run in Docker against the example input file using a documented repository-relative command
+
+**THEN**
+* The command exits 0
+* Expected result lines are written to stdout
+* Any input-format diagnostics, if present, are written to stderr and not mixed into stdout result lines
+* Running the same command again with identical input produces identical stdout, confirming deterministic output
 
 ### INPUT-INFRA-001.2 — Local text-file fixtures without a persistent store
 
@@ -417,10 +437,11 @@ SO THAT a skipped entry is visible without polluting the kata result stream.
 | INPUT-BE-001.2-S1 | INPUT-STORY-001 | Chapter 5.3.1; Chapter 5.4; Chapter 8.3 | Three entries produce three records in file order |
 | INPUT-BE-001.2-S2 | INPUT-STORY-001 | Chapter 7.3; Chapter 10.3 QG-8 | Input file opened/read once; record count equals well-formed entry count |
 | INPUT-BE-001.3-S1 | INPUT-STORY-001 | Chapter 8.1; Chapter 6.4; Chapter 10.3 QG-7 | Marker is not `ILL`/`ERR`/`AMB` and produces no result line |
-| INPUT-INFRA-001.1-S1 | INPUT-STORY-001 | Chapter 7.1; Chapter 7.5; Chapter 9 ADR-001; Chapter 10.3 QG-2; Chapter 8.4 Testing; Chapter 10.3 QG-4 | `docker build` exits 0 and `docker image inspect bank-ocr-tests` exits 0 with an image ID |
+| INPUT-INFRA-001.1-S1 | INPUT-STORY-001 | Chapter 7.1; Chapter 7.5; Chapter 9 ADR-001; Chapter 10.3 QG-2, QG-4; Chapter 8.4 | Clean-clone `docker build` exits 0 and `docker image inspect` returns an image ID with no host-specific dependencies |
 | INPUT-INFRA-001.1-S2 | INPUT-STORY-001 | Chapter 7.5; Chapter 8.4; Chapter 10.3 QG-4 | In-container `python --version` reports Python 3.12 and `pytest --version` reports `>=8,<10`, both exit 0 |
 | INPUT-INFRA-001.1-S3 | INPUT-STORY-001 | Chapter 8.4; Chapter 7.4; Chapter 10.3 QG-2 | `--collect-only -v tests/` exits 0 with a non-zero collected count, no zero/empty/no-tests error, no node-ID format requirement |
-| INPUT-INFRA-001.1-S4 | INPUT-STORY-001 | Chapter 8.4; Chapter 7.5; Chapter 9 ADR-001; Chapter 10.3 QG-2 and QG-4 | In-container infrastructure tests exit 0 with at least one `PASSED`; no BE scenario required |
+| INPUT-INFRA-001.1-S4 | INPUT-STORY-001 | Chapter 8.4; Chapter 7.5; Chapter 9 ADR-001; Chapter 10.3 QG-2, QG-4 | In-container infrastructure tests exit 0 with at least one `PASSED`; no BE scenario required |
+| INPUT-INFRA-001.1-S5 | INPUT-STORY-001 | Chapter 7.3; Chapter 7.4; Chapter 8.2; Chapter 10.3 QG-5; Chapter 9 ADR-001 | Docker CLI run against example input exits 0, writes deterministic expected stdout, and keeps diagnostics on stderr |
 | INPUT-INFRA-001.2-S1 | INPUT-STORY-001 | Chapter 7.4; Chapter 8.3; Chapter 10.3 QG-2 | `tmp_path` file parses to nine asserted glyph cells with no persistent store |
 | INPUT-INFRA-001.2-S2 | INPUT-STORY-001 | Chapter 8.5; Chapter 2.1 TC-4; Chapter 7.4 | Input file bytes unchanged after parsing; results stay in memory |
 | INPUT-INFRA-001.3-S1 | INPUT-STORY-001 | Chapter 5.4; Chapter 6.5; Chapter 10.3 QG-6 | Structural check confirms parser is sole file reader; in-process call, no broker |
