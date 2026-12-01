@@ -14,3 +14,7 @@ DIGIT_PATTERNS = {
 
 def recognize_digit(glyph: tuple[str, str, str]) -> str:
     return DIGIT_PATTERNS.get(glyph, "?")
+
+
+def recognize_account(glyphs: tuple[tuple[str, str, str], ...]) -> str:
+    return "".join(recognize_digit(glyph) for glyph in glyphs)

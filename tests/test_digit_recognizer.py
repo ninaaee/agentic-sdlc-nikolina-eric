@@ -1,4 +1,4 @@
-from bank_ocr.digit_recognizer import recognize_digit
+from bank_ocr.digit_recognizer import recognize_account, recognize_digit
 
 
 def test_recognition_be_001_1_s1_recognizes_zero():
@@ -120,3 +120,24 @@ def test_recognition_be_001_1_s2_returns_question_mark_for_unknown_glyph():
 
     # THEN
     assert result == "?"
+
+
+def test_recognition_be_001_2_s1_assembles_nine_recognized_digits():
+    # GIVEN
+    glyphs = (
+        ("   ", "  |", "  |"),
+        (" _ ", " _|", "|_ "),
+        (" _ ", " _|", " _|"),
+        ("   ", "|_|", "  |"),
+        (" _ ", "|_ ", " _|"),
+        (" _ ", "|_ ", "|_|"),
+        (" _ ", "  |", "  |"),
+        (" _ ", "|_|", "|_|"),
+        (" _ ", "|_|", " _|"),
+    )
+
+    # WHEN
+    result = recognize_account(glyphs)
+
+    # THEN
+    assert result == "123456789"
