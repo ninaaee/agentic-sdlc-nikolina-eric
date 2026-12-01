@@ -1,4 +1,7 @@
-from bank_ocr.error_corrector import generate_candidate_glyphs
+from bank_ocr.digit_recognizer import DIGIT_PATTERNS
+from bank_ocr.error_corrector import generate_candidate_glyphs, valid_candidate_numbers
+
+GLYPHS = {digit: glyph for glyph, digit in DIGIT_PATTERNS.items()}
 
 
 def test_correction_be_001_1_s1_candidates_differ_by_exactly_one_segment():
@@ -48,3 +51,16 @@ def test_correction_be_001_1_s1_original_glyph_is_not_a_candidate():
 
     # THEN
     assert glyph not in candidates
+
+
+def test_correction_be_001_2_s1_retains_only_checksum_valid_candidates():
+    # GIVEN
+    glyphs = [GLYPHS[digit] for digit in "123456789"]
+    digit_three = glyphs[2]
+    glyphs[2] = (digit_three[0], digit_three[1][:2] + " ", digit_three[2])
+
+    # WHEN
+    valid = valid_candidate_numbers(tuple(glyphs))
+
+    # THEN
+    assert valid == ("123456789",)

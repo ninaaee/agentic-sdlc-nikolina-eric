@@ -1,3 +1,6 @@
+from bank_ocr.account_validator import checksum
+from bank_ocr.digit_recognizer import recognize_account
+
 SEGMENTS = ("|", "_")
 
 
@@ -21,3 +24,20 @@ def generate_candidate_glyphs(
                 for segment in SEGMENTS:
                     candidates.append(_toggle_cell(glyph, row, col, segment))
     return tuple(candidates)
+
+
+def valid_candidate_numbers(
+    glyphs: tuple[tuple[str, str, str], ...],
+) -> tuple[str, ...]:
+    valid = []
+    for position in range(len(glyphs)):
+        for candidate in generate_candidate_glyphs(glyphs[position]):
+            trial = list(glyphs)
+            trial[position] = candidate
+            account_number = recognize_account(tuple(trial))
+            if "?" in account_number:
+                continue
+            _, remainder = checksum(account_number)
+            if remainder == 0:
+                valid.append(account_number)
+    return tuple(valid)
