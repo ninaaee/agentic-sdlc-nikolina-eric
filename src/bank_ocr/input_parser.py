@@ -24,3 +24,13 @@ def parse_entry(entry: str) -> tuple[tuple[str, str, str], ...] | StructuralErro
         end = start + 3
         glyphs.append(tuple(line[start:end] for line in glyph_lines))
     return tuple(glyphs)
+
+
+def parse_file(path: str):
+    with open(path, encoding="utf-8") as file:
+        lines = file.read().splitlines()
+    records = []
+    for index in range(0, len(lines), 4):
+        entry = "\n".join(lines[index : index + 4]) + "\n"
+        records.append(parse_entry(entry))
+    return tuple(records)
