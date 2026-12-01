@@ -64,3 +64,14 @@ def test_correction_be_001_2_s1_retains_only_checksum_valid_candidates():
 
     # THEN
     assert valid == ("123456789",)
+
+
+def test_correction_be_001_2_s1_err_record_correction_candidates():
+    # GIVEN
+    glyphs = tuple(GLYPHS[digit] for digit in "123456788")
+
+    # WHEN
+    valid = valid_candidate_numbers(glyphs)
+
+    # THEN
+    assert valid == ("123456789",)
