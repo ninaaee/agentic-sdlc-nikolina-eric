@@ -23,3 +23,16 @@ def test_validation_be_001_1_s2_reports_non_zero_checksum_remainder():
 
     # THEN
     assert result == (222, 2)
+
+
+def test_validation_be_001_2_s1_classifies_passing_checksum_as_valid():
+    # GIVEN
+    from bank_ocr.account_validator import classify_account
+
+    account_number = "457508000"
+
+    # WHEN
+    result = classify_account(account_number)
+
+    # THEN
+    assert result == "valid"
