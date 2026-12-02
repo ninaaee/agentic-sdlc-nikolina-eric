@@ -107,3 +107,22 @@ def test_reporting_story_001_s1_corrected_number_end_to_end(tmp_path):
     assert exit_code == 0
     assert out.getvalue() == "123456789\n"
     assert err.getvalue() == ""
+
+
+def test_reporting_infra_001_1_s1_example_input_expected_output():
+    # GIVEN
+    out = io.StringIO()
+    err = io.StringIO()
+
+    # WHEN
+    exit_code = run("examples/use-case1.txt", out, err)
+
+    # THEN
+    assert exit_code == 0
+    assert out.getvalue() == (
+        "457508000\n"
+        "123456789\n"
+        "888888888 AMB ['888886888', '888888880', '888888988']\n"
+        "1234?6789 ILL\n"
+    )
+    assert err.getvalue() == ""
