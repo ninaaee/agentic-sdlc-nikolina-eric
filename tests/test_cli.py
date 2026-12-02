@@ -1,4 +1,5 @@
 import io
+from pathlib import Path
 
 from bank_ocr.cli import run
 from bank_ocr.digit_recognizer import DIGIT_PATTERNS
@@ -106,6 +107,26 @@ def test_reporting_story_001_s1_corrected_number_end_to_end(tmp_path):
     # THEN
     assert exit_code == 0
     assert out.getvalue() == "123456789\n"
+    assert err.getvalue() == ""
+
+
+def test_reporting_infra_001_2_s1_input_file_remains_unchanged():
+    # GIVEN
+    input_path = "examples/use-case1.txt"
+    original_bytes = Path(input_path).read_bytes()
+    out = io.StringIO()
+    err = io.StringIO()
+
+    # WHEN
+    exit_code = run(input_path, out, err)
+
+    # THEN
+    assert exit_code == 0
+    assert Path(input_path).read_bytes() == original_bytes
+    output = out.getvalue()
+    assert output
+    output.encode("ascii")
+    assert output.endswith("\n")
     assert err.getvalue() == ""
 
 
