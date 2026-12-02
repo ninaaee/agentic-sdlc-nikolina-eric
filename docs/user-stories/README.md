@@ -3,7 +3,7 @@
 ## Architecture Reference
 
 The requirements are derived from the approved Bank OCR
-architecture in `architecture/`, primarily Chapter 5
+architecture in `docs/architecture/`, primarily Chapter 5
 (Building Block View).
 
 ## Story Domains
@@ -20,7 +20,7 @@ architecture in `architecture/`, primarily Chapter 5
 ## Story Inventory and Pareto Prioritization
 
 The stories are derived from the Bank OCR kata and
-the approved architecture in `architecture/`.
+the approved architecture in `docs/architecture/`.
 
 | Story ID | Title | Priority | Architecture | Bundle |
 |---|---|---|---|---|

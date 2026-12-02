@@ -209,7 +209,7 @@ Rules:
 - Bank OCR is a Python 3.12 CLI application; do not introduce another runtime or language.
 - Docker and pytest are already configured. INFRA stories and their tests are GREEN.
 - Manual TDD cycles for digits 0 and 1 are committed as `5883f79`. Remaining digit-recognition behavior is not implemented yet.
-- `docs/user-stories/` and `architecture/` are the source of truth. Do not invent requirements or contradict approved acceptance criteria.
+- `docs/user-stories/` and `docs/architecture/` are the source of truth. Do not invent requirements or contradict approved acceptance criteria.
 - Implement in this order: INFRA → BE → FE (if applicable) → E2E. The approved Bank OCR architecture has no FE or web layer.
 - Do not introduce AWS, cloud services, databases, APIs, web servers, event brokers, logging frameworks, or unnecessary dependencies.
 - Do not modify the Dockerfile, CI workflow, requirements, or architecture to make a test pass. Change only the current scenario's test and the smallest production code needed.
@@ -247,12 +247,12 @@ Always implement in this order:
 OpenCode does not auto-load Kiro resources. Before starting, read the user stories and the relevant approved architecture:
 
 - `docs/user-stories/**/*.md`
-- `architecture/05-building-block-view.md`
-- `architecture/06-runtime-view.md`
-- `architecture/07-deployment-view.md`
-- `architecture/08-cross-cutting-concepts.md`
-- `architecture/09-architecture-decisions.md`
-- `architecture/10-quality-requirements.md`
+- `docs/architecture/05-building-block-view.md`
+- `docs/architecture/06-runtime-view.md`
+- `docs/architecture/07-deployment-view.md`
+- `docs/architecture/08-cross-cutting-concepts.md`
+- `docs/architecture/09-architecture-decisions.md`
+- `docs/architecture/10-quality-requirements.md`
 - `Dockerfile`
 - `.github/workflows/ci.yml`
 - `.pre-commit-config.yaml`

@@ -25,7 +25,7 @@ You read architecture documents and produce testable user stories with full deco
 
 ## Workflow
 
-1. Read the architecture document(s) in `architecture/`
+1. Read the architecture document(s) in `docs/architecture/`
 2. Extract domains (bounded contexts) and components
 3. Generate a prioritized story list with Pareto analysis (20% core = 80% value)
 4. For each story, generate a complete bundle: Original + FE + BE + INFRA
@@ -230,7 +230,7 @@ INFRA rules:
 
 ## Architecture Reference Rules
 
-Read the applicable `architecture/*.md` files before deriving a bundle. References must point to real chapters, sections, and components that can be verified in those files; never cite a nonexistent section or an invented component.
+Read the applicable `docs/architecture/*.md` files before deriving a bundle. References must point to real chapters, sections, and components that can be verified in those files; never cite a nonexistent section or an invented component.
 
 Use this domain-to-architecture map as the primary traceability source:
 
