@@ -44,7 +44,11 @@ def main(argv=None) -> int:
     )
     parser.add_argument("input", help="path to the OCR input file")
     args = parser.parse_args(argv)
-    return run(args.input, sys.stdout, sys.stderr)
+    try:
+        return run(args.input, sys.stdout, sys.stderr)
+    except FileNotFoundError:
+        sys.stderr.write(f"bank-ocr: input file not found: {args.input}\n")
+        return 1
 
 
 if __name__ == "__main__":

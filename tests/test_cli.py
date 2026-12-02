@@ -161,6 +161,21 @@ def test_cli_missing_argument_prints_usage_on_stderr(capsys):
     assert "Traceback" not in captured.err
 
 
+def test_cli_nonexistent_input_file_reports_error(capsys, tmp_path):
+    # GIVEN
+    missing_path = str(tmp_path / "missing.txt")
+
+    # WHEN
+    exit_code = main([missing_path])
+
+    # THEN
+    assert exit_code != 0
+    captured = capsys.readouterr()
+    assert missing_path in captured.err
+    assert "not found" in captured.err
+    assert "Traceback" not in captured.err
+
+
 def test_reporting_infra_001_1_s1_example_input_expected_output():
     # GIVEN
     out = io.StringIO()
