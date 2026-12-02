@@ -86,3 +86,24 @@ def test_reporting_story_001_s3_ill_end_to_end(tmp_path):
     assert exit_code == 0
     assert out.getvalue() == "1234?6789 ILL\n"
     assert err.getvalue() == ""
+
+
+def test_reporting_story_001_s1_corrected_number_end_to_end(tmp_path):
+    # GIVEN
+    input_path = tmp_path / "input.txt"
+    glyphs = [GLYPHS[digit] for digit in "123456789"]
+    digit_three = glyphs[2]
+    glyphs[2] = (digit_three[0], digit_three[1][:2] + " ", digit_three[2])
+    lines = ["".join(glyph[row] for glyph in glyphs) for row in range(3)]
+    lines.append(" " * 27)
+    input_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out = io.StringIO()
+    err = io.StringIO()
+
+    # WHEN
+    exit_code = run(str(input_path), out, err)
+
+    # THEN
+    assert exit_code == 0
+    assert out.getvalue() == "123456789\n"
+    assert err.getvalue() == ""
