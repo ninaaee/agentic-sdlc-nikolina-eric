@@ -1,7 +1,9 @@
 import io
 from pathlib import Path
 
-from bank_ocr.cli import run
+import pytest
+
+from bank_ocr.cli import main, run
 from bank_ocr.digit_recognizer import DIGIT_PATTERNS
 
 GLYPHS = {digit: glyph for glyph, digit in DIGIT_PATTERNS.items()}
@@ -143,6 +145,20 @@ def test_reporting_infra_001_4_s1_streams_separated_on_malformed_example():
     assert exit_code == 0
     assert out.getvalue() == "457508000\n"
     assert err.getvalue() == "record 1: malformed input entry\n"
+
+
+def test_cli_missing_argument_prints_usage_on_stderr(capsys):
+    # GIVEN
+    # WHEN
+    with pytest.raises(SystemExit) as excinfo:
+        main([])
+
+    # THEN
+    assert excinfo.value.code != 0
+    captured = capsys.readouterr()
+    assert "usage" in captured.err
+    assert "input" in captured.err
+    assert "Traceback" not in captured.err
 
 
 def test_reporting_infra_001_1_s1_example_input_expected_output():

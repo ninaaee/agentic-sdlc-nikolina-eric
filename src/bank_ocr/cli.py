@@ -1,3 +1,4 @@
+import argparse
 import sys
 
 from bank_ocr.account_validator import classify_account
@@ -37,8 +38,13 @@ def run(input_path: str, out, err) -> int:
 
 
 def main(argv=None) -> int:
-    args = sys.argv[1:] if argv is None else argv
-    return run(args[0], sys.stdout, sys.stderr)
+    parser = argparse.ArgumentParser(
+        prog="bank-ocr",
+        description="Read Bank OCR account records from an input file.",
+    )
+    parser.add_argument("input", help="path to the OCR input file")
+    args = parser.parse_args(argv)
+    return run(args.input, sys.stdout, sys.stderr)
 
 
 if __name__ == "__main__":
