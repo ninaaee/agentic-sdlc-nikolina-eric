@@ -130,6 +130,21 @@ def test_reporting_infra_001_2_s1_input_file_remains_unchanged():
     assert err.getvalue() == ""
 
 
+def test_reporting_infra_001_4_s1_streams_separated_on_malformed_example():
+    # GIVEN
+    input_path = "examples/use-case2.txt"
+    out = io.StringIO()
+    err = io.StringIO()
+
+    # WHEN
+    exit_code = run(input_path, out, err)
+
+    # THEN
+    assert exit_code == 0
+    assert out.getvalue() == "457508000\n"
+    assert err.getvalue() == "record 1: malformed input entry\n"
+
+
 def test_reporting_infra_001_1_s1_example_input_expected_output():
     # GIVEN
     out = io.StringIO()
