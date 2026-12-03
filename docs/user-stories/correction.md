@@ -211,11 +211,14 @@ SO THAT correction behavior is reproducible on a clean clone.
 * Correction tests covering single correction, AMB, and uncorrectable outcomes
 
 **WHEN**
-* `docker build -t bank-ocr-tests .` and `docker run --rm bank-ocr-tests python -m pytest tests -v --tb=short` are executed
+* `docker build -t bank-ocr-tests .` is run from the repository root
+* `docker run --rm bank-ocr-tests python -m pytest tests -v --tb=short` executes the correction tests
+* `docker run --rm bank-ocr-tests python -m bank_ocr.cli examples/use-case1.txt` runs the application end-to-end
 
 **THEN**
-* Both commands exit 0
-* Correction tests pass with deterministic results
+* All commands exit 0
+* Correction tests pass with deterministic results, including `test_reporting_story_001_s1_corrected_number_end_to_end`, which asserts that a single-segment illegible third digit is automatically corrected to `123456789`
+* The CLI example run emits the four report lines for `examples/use-case1.txt` in input order: `457508000`, `123456789` (already valid, not auto-corrected), `888888888 AMB ['888886888', '888888880', '888888988']`, and `1234?6789 ILL`
 * No host-specific path, VM dependency, or cloud service is required
 
 ### CORRECTION-INFRA-001.2 — In-memory correction data only
@@ -266,11 +269,11 @@ SO THAT ambiguous and corrected outcomes are verifiable without asynchronous inf
 * A repository-relative example input containing an `ERR`/`ILL` record requiring correction
 
 **WHEN**
-* The CLI runs in Docker
+* `docker run --rm bank-ocr-tests python -m bank_ocr.cli examples/use-case1.txt` is run
 
 **THEN**
-* Correction occurs within the same process as the CLI pipeline
-* The final stdout line reflects the correction outcome
+* Correction occurs within the same process as the CLI pipeline, as verified by `test_reporting_story_001_s1_corrected_number_end_to_end`, which corrects a single-segment illegible third digit to `123456789`
+* The CLI example run emits the four report lines for `examples/use-case1.txt` in a single in-process execution: `457508000`, `123456789` (already valid), `888888888 AMB ['888886888', '888888880', '888888988']`, and `1234?6789 ILL`
 * No broker, queue, webhook, or background worker is used
 
 ### CORRECTION-INFRA-001.4 — Observable correction results
@@ -313,7 +316,7 @@ SO THAT ambiguity and correction behavior are verifiable without a logging frame
 | CORRECTION-BE-001.3-S1 | CORRECTION-STORY-001 | Chapter 2.3.4 K-11; Chapter 5.3.4 | Exactly one candidate returns corrected number |
 | CORRECTION-BE-001.3-S2 | CORRECTION-STORY-001 | Chapter 2.3.4 K-13–K-15; Chapter 6.3; Chapter 10.3 QG-5 | Multiple candidates return sorted AMB deterministically |
 | CORRECTION-BE-001.3-S3 | CORRECTION-STORY-001 | Chapter 2.3.4 K-12; Chapter 5.3.4 | No candidates return `ILL` |
-| CORRECTION-INFRA-001.1-S1 | CORRECTION-STORY-001 | Chapter 7.1; Chapter 7.5; Chapter 8.4; Chapter 10.3 QG-1, QG-4 | Docker build and pytest run pass for correction tests on clean clone |
+| CORRECTION-INFRA-001.1-S1 | CORRECTION-STORY-001 | Chapter 7.1; Chapter 7.5; Chapter 8.4; Chapter 10.3 QG-1, QG-4 | Docker build, pytest run, and CLI example run pass with deterministic report output on a clean clone |
 | CORRECTION-INFRA-001.2-S1 | CORRECTION-STORY-001 | Chapter 8.3; Chapter 2.1 TC-4, TC-5 | Correction uses in-memory values only; no persistent store |
 | CORRECTION-INFRA-001.3-S1 | CORRECTION-STORY-001 | Chapter 5.4; Chapter 6.2–6.3; Chapter 6.5 | Docker CLI invokes correction in-process with no broker |
 | CORRECTION-INFRA-001.4-S1 | CORRECTION-STORY-001 | Chapter 8.2; Chapter 8.4; Chapter 10.3 QG-2, QG-5 | Corrected/AMB outputs are observable and deterministic |

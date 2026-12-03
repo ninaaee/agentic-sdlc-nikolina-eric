@@ -235,7 +235,7 @@ SO THAT the kata's checksum examples are verified with the same reproducible, po
 * No host-specific path, VM dependency, or external service is required
 
 **WHEN**
-* The validator test module is executed inside the `bank-ocr-tests` container through the shared harness
+* `docker run --rm bank-ocr-tests python -m pytest tests/test_account_validator.py -v --tb=short` is run from the repository root inside the shared harness
 
 **THEN**
 * The test asserts `valid`, `ERR`, and `ILL` respectively for those three strings

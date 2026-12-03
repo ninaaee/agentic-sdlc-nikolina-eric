@@ -193,16 +193,17 @@ SO THAT reporting output is reproducible on a clean clone outside the developer 
 
 **GIVEN**
 * A clean repository clone with Dockerfile and repository-declared dependencies
-* A repository-relative example input file with known expected final result lines
+* A repository-relative example input file `examples/use-case1.txt` with known expected final result lines
 * No hardcoded absolute path, username, VM path, host-specific configuration, or forced CPU architecture
 
 **WHEN**
-* `docker build -t bank-ocr .` is run from the repository root
-* The documented Docker CLI command runs the application against the example input
+* `docker build -t bank-ocr-tests .` is run from the repository root
+* `docker run --rm bank-ocr-tests python -m bank_ocr.cli examples/use-case1.txt` runs the application against the example input
 
 **THEN**
 * Both commands exit 0
-* Stdout contains the expected result lines in the same order as the input records
+* stdout contains exactly the four expected result lines in input order: `457508000`, `123456789`, `888888888 AMB ['888886888', '888888880', '888888988']`, and `1234?6789 ILL`
+* stderr is empty, so no diagnostic text is mixed into stdout
 * Repeating the run with identical input produces identical stdout
 
 ### REPORTING-INFRA-001.2 — Plain-text report outputs and read-only inputs
@@ -224,7 +225,7 @@ SO THAT Docker runs remain portable and do not introduce persistent storage.
 
 **GIVEN**
 * A repository-relative input file used by a Docker CLI run
-* An optional repository-relative output target in a writable mounted or temporary location
+* Output written to stdout, optionally redirected by the shell to a repository-relative or temporary file
 
 **WHEN**
 * The CLI run completes
@@ -255,11 +256,11 @@ SO THAT end-to-end behavior is testable without brokers or asynchronous infrastr
 * A Docker image containing the Bank OCR CLI and repository-relative example input
 
 **WHEN**
-* The CLI is invoked once against the example input
+* `docker run --rm bank-ocr-tests python -m bank_ocr.cli examples/use-case1.txt` is invoked once
 
 **THEN**
 * The run completes as a single in-process CLI execution
-* Final report lines are produced for well-formed records
+* Final report lines are produced for all four well-formed records in `examples/use-case1.txt`, including the `AMB` and `ILL` lines
 * No message broker, queue, webhook, or asynchronous worker is required
 
 ### REPORTING-INFRA-001.4 — Observable stdout/stderr and test results

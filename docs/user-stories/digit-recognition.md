@@ -174,12 +174,13 @@ SO THAT digit recognition is verified consistently on a clean clone without host
 * Test fixtures contain all ten canonical 3×3 ASCII digit patterns and their expected values
 
 **WHEN**
-* `docker build -t bank-ocr-tests .` is run from the repository root
-* `docker run --rm bank-ocr-tests python -m pytest tests/test_digit_recognizer.py -v --tb=short` is run
+* `docker build -t bank-ocr-tests .` is run from the repository root, installing the test dependency declared in the Dockerfile
+* `docker run --rm bank-ocr-tests python -m pytest --collect-only -v tests/test_digit_recognizer.py` confirms pytest discovery
+* `docker run --rm bank-ocr-tests python -m pytest tests/test_digit_recognizer.py -v --tb=short` executes the recognition tests
 
 **THEN**
-* Both commands exit 0
-* Every canonical digit fixture produces its expected value
+* All three commands exit 0
+* Discovery reports the recognition tests, and every canonical digit fixture produces its expected value
 * The tests pass without external services, host-specific paths, or developer VM dependencies
 
 ### SCENARIO 2: Verify unknown-glyph fixture

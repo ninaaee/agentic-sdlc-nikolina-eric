@@ -267,9 +267,8 @@ SO THAT infrastructure tests and CLI verification run with a portable Python 3.1
 **Architecture Reference**: Chapter 8.4 Testing; Chapter 7.4 Deployment Interfaces (Files and Streams); Chapter 10.3 QG-2
 
 **GIVEN**
-* A checkout with `tests/` copied to `/app`, `pyproject.toml` present at `/app`, and `PYTHONPATH=/app/src` configured for future application modules. The `src/` directory is not required until backend implementation begins.
+* A checkout with `src/` and `tests/` copied to `/app`, `pyproject.toml` present at `/app`, and `PYTHONPATH=/app/src` configured for the application modules
 * At least one real infrastructure test module under `tests/` containing `test_`-named functions
-* This scenario states a future-state precondition; this proposal does not create those files
 
 **WHEN**
 * `docker run --rm bank-ocr-tests python -m pytest --collect-only -v tests/` is run
@@ -309,16 +308,16 @@ SO THAT infrastructure tests and CLI verification run with a portable Python 3.1
 
 **GIVEN**
 * The portable Docker image built from a clean repository clone
-* A repository-relative example input file containing at least one well-formed ASCII account record
+* A repository-relative example input file `examples/use-case1.txt` containing four well-formed ASCII account records
 * No host-specific absolute path, username, VM path, or developer virtual environment is required
 
 **WHEN**
-* The CLI is run in Docker against the example input file using a documented repository-relative command
+* `docker run --rm bank-ocr-tests python -m bank_ocr.cli examples/use-case1.txt` is run from the repository root
 
 **THEN**
 * The command exits 0
-* Expected result lines are written to stdout
-* Any input-format diagnostics, if present, are written to stderr and not mixed into stdout result lines
+* stdout contains exactly the four expected result lines for `examples/use-case1.txt`: `457508000`, `123456789`, `888888888 AMB ['888886888', '888888880', '888888988']`, and `1234?6789 ILL`
+* stderr is empty for this well-formed example; no diagnostic text is mixed into stdout
 * Running the same command again with identical input produces identical stdout, confirming deterministic output
 
 ### INPUT-INFRA-001.2 — Local text-file fixtures without a persistent store
@@ -413,7 +412,7 @@ SO THAT a skipped entry is visible without polluting the kata result stream.
 
 **GIVEN**
 * A local input file with one short-line entry followed by one well-formed valid entry
-* A pytest test that captures stdout and stderr with `capsys`
+* A pytest test that captures the CLI's stdout and stderr streams (for example with in-memory streams passed to the CLI runner, or with `capsys`)
 
 **WHEN**
 * The CLI processes the file
