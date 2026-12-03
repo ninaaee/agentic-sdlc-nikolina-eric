@@ -1,0 +1,80 @@
+# Documentation CI/CD — Sphinx to GitHub Pages
+#
+# Builds the Sphinx site with warnings treated as errors and, on pushes to
+# main, deploys it to GitHub Pages.
+#
+# SETUP: Enable GitHub Pages in repo Settings → Pages → Source: GitHub Actions.
+# The site is served at https://<username>.github.io/<repo>/
+
+name: Deploy Documentation
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'README.md'
+      - 'docs/**'
+      - '.github/workflows/docs-deploy.yml'
+
+  # Build-only validation on pull requests (the deploy job is skipped).
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'README.md'
+      - 'docs/**'
+      - '.github/workflows/docs-deploy.yml'
+
+  # Manual trigger. GitHub only exposes workflow_dispatch after this workflow
+  # file exists on the default branch (main); for pre-merge validation use a
+  # draft pull request, whose pull_request event builds without deploying.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r docs/requirements.txt
+
+      # docs/README.md is a relative symlink to ../README.md, so no copy step
+      # is needed (and copying would replace the symlink).
+      - name: Build Sphinx site
+        run: sphinx-build -b html -W --keep-going docs docs/_build/html
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/_build/html
+
+  deploy:
+    needs: build
+    # Deployment runs only from the main branch, never on pull requests.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
