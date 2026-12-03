@@ -22,7 +22,7 @@ html_theme = "sphinx_wagtail_theme"
 
 html_theme_options = {
     "project_name": "Bank OCR",
-    "github_url": "https://github.com/ninaaee/agentic-sdlc-nikolina-eric",
+    "github_url": "https://github.com/ninaaee/agentic-sdlc-nikolina-eric/blob/main/docs/",
     "footer_links": "",
 }
 
