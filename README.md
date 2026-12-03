@@ -154,7 +154,7 @@ stderr only) followed by one valid record.
 docker run --rm bank-ocr-tests
 ```
 
-The image's default command runs the complete pytest suite (55 tests) with
+The image's default command runs the complete pytest suite (59 tests) with
 verbose output.
 
 ## Documentation
