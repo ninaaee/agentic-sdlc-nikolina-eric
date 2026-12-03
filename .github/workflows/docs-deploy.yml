@@ -1,7 +1,7 @@
 # Documentation CI/CD — Sphinx to GitHub Pages
 #
 # Builds the Sphinx site with warnings treated as errors and, on pushes to
-# main, deploys it to GitHub Pages.
+# main and feature/bank-ocr-final-project, deploys it to GitHub Pages.
 #
 # SETUP: Enable GitHub Pages in repo Settings → Pages → Source: GitHub Actions.
 # The site is served at https://<username>.github.io/<repo>/
@@ -12,6 +12,7 @@ on:
   push:
     branches:
       - main
+      - feature/bank-ocr-final-project
     paths:
       - 'README.md'
       - 'docs/**'
@@ -65,8 +66,8 @@ jobs:
 
   deploy:
     needs: build
-    # Deployment runs only from the main branch, never on pull requests.
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # Deployment runs only from the main and feature branches, never on pull requests.
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/bank-ocr-final-project') && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pages: write
