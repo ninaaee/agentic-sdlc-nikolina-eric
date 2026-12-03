@@ -163,8 +163,7 @@ The documentation site is built with Sphinx and covers this README, all twelve
 arc42 architecture chapters, and the five user-story bundles. Sources live in
 [docs/](https://github.com/ninaaee/agentic-sdlc-nikolina-eric/tree/main/docs).
 
-- **Live site:** https://ninaaee.github.io/agentic-sdlc-nikolina-eric/ —
-  deployment is pending.
+- **Live site:** https://ninaaee.github.io/agentic-sdlc-nikolina-eric/
 
 Local documentation generation requires Python and pip. Run these commands from
 the repository root:
@@ -185,7 +184,7 @@ treats Sphinx warnings as errors (`-W`).
 - [ ] Module 3: Software Requirements — user story derivation agent
 - [ ] Module 4: CI/CD — deployment pipeline agent
 - [ ] Module 5: TDD/BDD — multi-agent test system
-- [ ] Module 6: Final Project — individual kata using all agents
+- [x] Module 6: Final Project — individual kata using all agents
 
 ## Author
 
