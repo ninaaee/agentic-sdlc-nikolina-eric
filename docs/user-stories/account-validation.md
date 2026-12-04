@@ -216,29 +216,30 @@ All four infrastructure categories were considered. One relevant, testable sub-s
 **ID**: VALIDATION-INFRA-001.1
 **Parent Story**: VALIDATION-STORY-001
 **Infrastructure Category**: Deployment
-**Architecture References**: Chapter 7.1 Deployment Environment; Chapter 7.5 Runtime and Development Dependencies; Chapter 9 ADR-001; Chapter 10.3 QG-1 and QG-2; Chapter 8.4 Testing
-**Shared Harness**: Uses the image, dependencies, discovery and in-container execution defined by `INPUT-INFRA-001.1-S1…S4`. Those infrastructure mechanics are not restated here. This is a domain consumer of that harness and is not claimed as currently passing.
+**Architecture References**: Chapter 7.1 Deployment Environment; Chapter 7.5 Runtime and Development Dependencies; Chapter 9 ADR-001; Chapter 10.3 QG-1, QG-2, QG-4; Chapter 8.4 Testing
+**Shared Harness**: Uses the image, dependencies, discovery and in-container execution defined by `INPUT-INFRA-001.1-S1…S4`. Those infrastructure mechanics are not restated here. This is a domain consumer of that harness.
 
 AS A developer
-I WANT to run validator tests through the shared local Docker test image
-SO THAT the kata's checksum examples are verified with the same reproducible toolchain as the rest of the suite, without any external service.
+I WANT to run validator tests through the shared local Docker test image on a clean clone
+SO THAT the kata's checksum examples are verified with the same reproducible, portable toolchain as the rest of the suite.
 
 ### SCENARIO 1: Verify the kata's published validation examples in the test container
 
 **Scenario ID**: VALIDATION-INFRA-001.1-S1
 **Parent Story**: VALIDATION-STORY-001
-**Architecture Reference**: Chapter 7.1; Chapter 7.5; Chapter 10.3 QG-1, QG-2; Chapter 2.3.2; Chapter 8.4 Testing; Chapter 9 ADR-001
+**Architecture Reference**: Chapter 7.1; Chapter 7.5; Chapter 10.3 QG-1, QG-2, QG-4; Chapter 2.3.2; Chapter 8.4 Testing; Chapter 9 ADR-001
 
 **GIVEN**
-* The `bank-ocr-tests` image and discovered `tests/` structure verified by `INPUT-INFRA-001.1-S1…S3`
+* The portable `bank-ocr-tests` image built from a clean repository clone as verified by `INPUT-INFRA-001.1-S1…S3`
 * In-memory strings `457508000`, `664371495`, and `86110??36` from the kata examples
+* No host-specific path, VM dependency, or external service is required
 
 **WHEN**
-* The validator test module is executed inside the `bank-ocr-tests` container through the shared harness
+* `docker run --rm bank-ocr-tests python -m pytest tests/test_account_validator.py -v --tb=short` is run from the repository root inside the shared harness
 
 **THEN**
 * The test asserts `valid`, `ERR`, and `ILL` respectively for those three strings
-* Those tests pass with no server, database, network, file I/O, or deployment unit beyond the shared test image (ADR-001; TC-2, TC-7)
+* The command exits 0 with no server, database, network, file I/O, or deployment unit beyond the shared test image (ADR-001; TC-2, TC-7)
 
 ### Not applicable: Data storage
 
@@ -265,7 +266,7 @@ The validator emits no stdout or stderr text: result-line formatting belongs to 
 | VALIDATION-BE-001.2-S2 | VALIDATION-STORY-001 | Chapter 5.3.3; Chapter 2.3.2 K-8 | Non-zero remainder yields initial classification `ERR` |
 | VALIDATION-BE-001.2-S3 | VALIDATION-STORY-001 | Chapter 5.3.3; Chapter 2.3.3 K-9; Chapter 8.3 | String with `?` yields `ILL` and skips checksumming |
 | VALIDATION-BE-001.3-S1 | VALIDATION-STORY-001 | Chapter 5.3.3; Chapter 5.3.4; Chapter 10.3 QG-6 | Validator returns no corrected number, candidates, or final status and calls no other module |
-| VALIDATION-INFRA-001.1-S1 | VALIDATION-STORY-001 | Chapter 7.1; Chapter 7.5; Chapter 10.3 QG-1, QG-2; Chapter 2.3.2; Chapter 9 ADR-001; Chapter 8.4 Testing | Validator tests run in the shared Docker image assert `valid`/`ERR`/`ILL`; no service beyond the test image |
+| VALIDATION-INFRA-001.1-S1 | VALIDATION-STORY-001 | Chapter 7.1; Chapter 7.5; Chapter 10.3 QG-1, QG-2, QG-4; Chapter 2.3.2; Chapter 9 ADR-001; Chapter 8.4 | Portable Docker validator tests exit 0 and assert `valid`/`ERR`/`ILL`; no service beyond the test image |
 
 Traceability chain used throughout: `architecture section → VALIDATION-STORY-001 → VALIDATION-BE/VALIDATION-INFRA sub-story → scenario ID → verifiable THEN assertion`.
 

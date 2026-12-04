@@ -137,7 +137,7 @@ Apply the same `paths:` list to both `push` and `pull_request`, so a change is f
 | Workflow | `.github/workflows/ci.yml` | Changing the pipeline must re-run the pipeline to verify itself. |
 
 Filtering rules:
-- Documentation-only changes — `README.md`, `docs/**`, `architecture/**`, and the user-story bundles — must NOT trigger a Docker build or test run.
+- Documentation-only changes — `README.md`, `docs/**`, `docs/architecture/**`, and the user-story bundles — must NOT trigger a Docker build or test run.
 - Agent/tooling files (`.opencode/**`, `.kiro/**`, `.pre-commit-config.yaml`, `scripts/**`) are likewise excluded from Docker test triggers in Module 4 unless explicitly approved.
 - Keep the list explicit and exhaustive; never omit `paths:` or use a bare `**`, which would run the pipeline for every change.
 - `src/**` and `tests/**` may not exist yet; the patterns are still valid and become active in Module 5.

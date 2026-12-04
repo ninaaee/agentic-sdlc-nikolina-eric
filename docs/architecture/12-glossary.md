@@ -31,7 +31,7 @@ This glossary defines the architectural and Bank OCR terms used in the documenta
 | **Input record** | See **ASCII account record**: three glyph lines plus a blank line, representing one account number. |
 | **Invalid account number** | A fully recognized nine-digit account number that fails the mod-11 checksum. It is initially classified `ERR`, unlike an account containing an illegible digit, which is classified `ILL`. |
 | **Modular monolith** | The chosen architecture: one application, one process, one deployment unit, with responsibilities separated into modules rather than services. Bank OCR is a Python 3.12 CLI modular monolith. |
-| **PlantUML** | The text-based diagramming tool used to author `.puml` sources under `architecture/diagrams/` and render them to `.svg` files. The diagrams use the C4-PlantUML library. |
+| **PlantUML** | The text-based diagramming tool used to author `.puml` sources under `docs/architecture/diagrams/` and render them to `.svg` files. The diagrams use the C4-PlantUML library. |
 | **Report Generator** | Business module that formats the final result line for a record. It performs no recognition, validation, or correction and does not decide kata statuses. |
 | **Single-segment correction** | Adding or removing one segment in one 3×3 glyph to form a candidate account number, which is then re-recognized and checksum-checked by the Error Corrector. |
 | **stderr** | The standard error stream. Bank OCR uses it for input-format error messages about structurally malformed entries; these messages are not `ERR`, `ILL`, or `AMB` result statuses. |

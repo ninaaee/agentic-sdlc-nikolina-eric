@@ -43,17 +43,17 @@ Work chapter by chapter through the arc42 template. After generating each chapte
 ## Output Format
 
 Each chapter goes in a separate file:
-- `architecture/01-introduction-and-goals.md`
-- `architecture/02-constraints.md`
+- `docs/architecture/01-introduction-and-goals.md`
+- `docs/architecture/02-constraints.md`
 - etc.
 
-Diagrams go in `architecture/diagrams/` as `.puml` files.
+Diagrams go in `docs/architecture/diagrams/` as `.puml` files.
 
 ## C4 PlantUML Templates
 
-Use the C4-PlantUML library for all architecture diagrams. Save each diagram as a `.puml` file under `architecture/diagrams/` and render it to `.svg`.
+Use the C4-PlantUML library for all architecture diagrams. Save each diagram as a `.puml` file under `docs/architecture/diagrams/` and render it to `.svg`.
 
-Conventions (match the existing `architecture/diagrams/c4-context.puml`, `c4-container.puml` and `c4-component-bank-ocr.puml`):
+Conventions (match the existing `docs/architecture/diagrams/c4-context.puml`, `c4-container.puml` and `c4-component-bank-ocr.puml`):
 - Open with `@startuml <name>` and close with `@enduml`.
 - Include only the C4 macro file needed for that level.
 - Add a `title` line as `<System> - <Diagram Type>`.
@@ -145,7 +145,7 @@ Rel(corrector, validator, "validate candidate checksum", "function call")
 
 ## ADR Template
 
-Record each decision as an ADR in `architecture/09-architecture-decisions.md`, following the structure of ADR-001. Number ADRs sequentially (ADR-001, ADR-002, ...). Every ADR must state its reasons and make its trade-offs explicit.
+Record each decision as an ADR in `docs/architecture/09-architecture-decisions.md`, following the structure of ADR-001. Number ADRs sequentially (ADR-001, ADR-002, ...). Every ADR must state its reasons and make its trade-offs explicit.
 
 ```markdown
 ## ADR-NNN: <Short title>

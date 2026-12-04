@@ -3,7 +3,7 @@
 ## Architecture Reference
 
 The requirements are derived from the approved Bank OCR
-architecture in `architecture/`, primarily Chapter 5
+architecture in `docs/architecture/`, primarily Chapter 5
 (Building Block View).
 
 ## Story Domains
@@ -20,15 +20,15 @@ architecture in `architecture/`, primarily Chapter 5
 ## Story Inventory and Pareto Prioritization
 
 The stories are derived from the Bank OCR kata and
-the approved architecture in `architecture/`.
+the approved architecture in `docs/architecture/`.
 
-| Story ID | Title | Priority | Architecture |
-|---|---|---|---|
-| RECOGNITION-STORY-001 | Recognize nine-digit account numbers | Core | Chapter 5.3.2 |
-| INPUT-STORY-001 | Read and parse ASCII account records | High | Chapter 5.3.1 |
-| VALIDATION-STORY-001 | Validate account numbers using mod-11 | High | Chapter 5.3.3 |
-| REPORTING-STORY-001 | Generate account validation reports | High | Chapter 5.3.5 |
-| CORRECTION-STORY-001 | Correct invalid and illegible accounts | High | Chapter 5.3.4 |
+| Story ID | Title | Priority | Architecture | Bundle |
+|---|---|---|---|---|
+| RECOGNITION-STORY-001 | Recognize nine-digit account numbers | Core (20%) | Chapter 5.3.2 | `digit-recognition.md` |
+| INPUT-STORY-001 | Read and parse ASCII account records | High (supporting) | Chapter 5.3.1 | `input-processing.md` |
+| VALIDATION-STORY-001 | Validate account numbers using mod-11 | High (supporting) | Chapter 5.3.3 | `account-validation.md` |
+| REPORTING-STORY-001 | Generate account validation reports | High (supporting) | Chapter 5.3.5 | `reporting.md` |
+| CORRECTION-STORY-001 | Correct invalid and illegible accounts | High (supporting) | Chapter 5.3.4 | `correction.md` |
 
 ### Pareto Analysis
 
@@ -43,7 +43,16 @@ the approved architecture in `architecture/`.
 ## Progress Tracking
 
 - Core story bundles completed: 1/1 (100%)
-- Total story bundles completed: 3/5 (60%)
-- Completed: RECOGNITION-STORY-001 (manual), INPUT-STORY-001 (agent), VALIDATION-STORY-001 (agent)
-- Remaining: REPORTING-STORY-001, CORRECTION-STORY-001
-- Current phase: Part 2 — Final verification and PR preparation
+- Total story bundles completed: 5/5 (100%) — all five story bundles fully implemented
+- Completed bundles: RECOGNITION-STORY-001 (manual), INPUT-STORY-001, VALIDATION-STORY-001, REPORTING-STORY-001, CORRECTION-STORY-001
+- Remaining bundle documentation: none
+- Current phase: Module 6 — all five story bundles fully implemented; 59 automated tests pass
+
+## Module 6 Portability and Docker Requirements
+
+- The final application must be reproducible on a clean clone using the official Python 3.12 Docker image; do not force CPU architecture.
+- No hardcoded absolute paths, usernames, VM paths, host-specific configuration, OpenCode/Kiro/VirtualBox runtime dependency, or OS-specific assumptions.
+- Dependencies must be declared in repository files (`pyproject.toml` and any required lock/requirements files).
+- Docker must support: image build, pytest execution, and CLI application execution with example input and deterministic output.
+- GitHub Actions must remain compatible with Docker-based test execution.
+- Local Docker/GitHub Actions are development/test infrastructure, not production deployment units. No AWS, cloud services, databases, web servers, or unnecessary dependencies.

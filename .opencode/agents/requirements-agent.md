@@ -25,7 +25,7 @@ You read architecture documents and produce testable user stories with full deco
 
 ## Workflow
 
-1. Read the architecture document(s) in `architecture/`
+1. Read the architecture document(s) in `docs/architecture/`
 2. Extract domains (bounded contexts) and components
 3. Generate a prioritized story list with Pareto analysis (20% core = 80% value)
 4. For each story, generate a complete bundle: Original + FE + BE + INFRA
@@ -211,24 +211,26 @@ Every original story must have at least one relevant, testable INFRA sub-story. 
 
 | Category | Bank OCR interpretation | Adaptation to our architecture | Testable evidence |
 |----------|-------------------------|--------------------------------|-------------------|
-| Deployment | Local Python 3.12 CLI with Docker-based development and test environment | Docker is used for testing and GitHub Actions, not as a production deployment unit; no cloud services, database servers, or web servers (Chapters 7.1, 7.3, 7.5; ADR-001 in Chapter 9) | Docker image builds successfully; dependencies are installed; pytest discovers and executes tests inside the container |
-| Data storage | Plain-text input file, optional output target, and in-process values | No database, ORM, cache, broker, or persistent application state (Chapters 7.4, 8.3, 8.5; TC-4/TC-5) | Tests use `tmp_path` or mocked file I/O where file access is relevant; stdout/stderr and in-memory values are asserted |
-| Events | Sequential in-process function calls driven by the CLI Orchestrator | No event broker, queue, webhook, or asynchronous messaging (Chapters 5.4, 6.5, 7.4) | Tests assert the approved call order/pure-function results; non-applicability is explained for stories with no file/stream trigger |
-| Monitoring | stdout result lines, stderr input-format errors, and pytest results | No logging framework, telemetry, audit store, health check, or alarm (Chapter 8.2; OC-7) | Tests assert result lines stay on stdout and diagnostics stay on stderr; the pytest suite passes |
+| Deployment | Local Python 3.12 CLI with Docker-based development, test, and application execution environment | Docker is the reproducible local/CI runtime and test harness, not a production cloud deployment unit; no cloud services, database servers, or web servers (Chapters 7.1, 7.3, 7.5; ADR-001 in Chapter 9) | `docker build` succeeds from a clean clone; dependencies are declared in the repository; `docker run` executes the CLI with example input and produces deterministic output; pytest runs inside Docker; GitHub Actions remains compatible |
+| Data storage | Plain-text input file, optional output target, and in-process values | No database, ORM, cache, broker, or persistent application state (Chapters 7.4, 8.3, 8.5; TC-4/TC-5) | Tests use `tmp_path` or repository-relative fixtures; stdout/stderr and in-memory values are asserted; files are not modified by application runs |
+| Events | Sequential in-process function calls driven by the CLI Orchestrator | No event broker, queue, webhook, or asynchronous messaging (Chapters 5.4, 6.5, 7.4) | Tests assert the approved call order/pure-function results; CLI invocation and end-to-end run behavior are verifiable in Docker |
+| Monitoring | stdout result lines, stderr input-format errors, and pytest results | No logging framework, telemetry, audit store, health check, or alarm (Chapter 8.2; OC-7) | Tests assert result lines stay on stdout and diagnostics stay on stderr; CLI exit behavior and pytest results are observable in Docker |
 
 INFRA rules:
 - Use IDs `{DOMAIN}-INFRA-{N}.{X}` and GIVEN-WHEN-THEN scenarios exactly as in the story ID convention.
 - Each INFRA sub-story must name its category, parent story, architecture references, and a verifiable THEN assertion.
-- Deployment and test-environment stories must cover local Docker image builds, dependency installation, pytest discovery, and test execution inside Docker.
-- Docker and GitHub Actions are development/test infrastructure, not additional production deployment units.
-- Never introduce AWS, cloud services, databases, web servers, or other production infrastructure.
+- Deployment and test-environment stories must cover clean Docker image builds, dependency installation from repository-declared dependencies, pytest discovery, test execution inside Docker, and application execution in Docker where relevant.
+- Portability is release-blocking. INFRA scenarios must be verifiable on a clean clone outside the developer's VM: no hardcoded absolute paths, usernames, VM paths, host-specific configuration, OpenCode/Kiro/VirtualBox runtime dependencies, or OS-specific assumptions.
+- Use the official Python 3.12 Docker image and do not force CPU architecture. Prefer repository-relative paths and portable POSIX shell commands in documentation/examples.
+- Docker and GitHub Actions are local/CI infrastructure, not additional production deployment units. Never introduce AWS, cloud services, databases, web servers, or other production infrastructure.
 - Data stories must never introduce a database or persistent store; use local text files and plain Python values (Chapters 7.4, 8.3).
 - Event stories must never introduce a broker; describe CLI invocation and in-process calls or state non-applicability (Chapters 5.4, 6.5).
 - Monitoring stories must never introduce a logging framework; use the stdout/stderr separation already defined in Chapter 8.2.
+- For stories that expose CLI behavior, include at least one verifiable Docker run command using example input and deterministic expected output.
 
 ## Architecture Reference Rules
 
-Read the applicable `architecture/*.md` files before deriving a bundle. References must point to real chapters, sections, and components that can be verified in those files; never cite a nonexistent section or an invented component.
+Read the applicable `docs/architecture/*.md` files before deriving a bundle. References must point to real chapters, sections, and components that can be verified in those files; never cite a nonexistent section or an invented component.
 
 Use this domain-to-architecture map as the primary traceability source:
 
