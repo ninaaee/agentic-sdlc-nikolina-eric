@@ -179,11 +179,11 @@ treats Sphinx warnings as errors (`-W`).
 
 ## Course Progress
 
-- [ ] Module 1: Git — workflow agent
-- [ ] Module 2: Software Architecture — arc42 design agent
-- [ ] Module 3: Software Requirements — user story derivation agent
-- [ ] Module 4: CI/CD — deployment pipeline agent
-- [ ] Module 5: TDD/BDD — multi-agent test system
+- [x] Module 1: Git — workflow agent
+- [x] Module 2: Software Architecture — arc42 design agent
+- [x] Module 3: Software Requirements — user story derivation agent
+- [x] Module 4: CI/CD — deployment pipeline agent
+- [x] Module 5: TDD/BDD — multi-agent test system
 - [x] Module 6: Final Project — individual kata using all agents
 
 ## Author
